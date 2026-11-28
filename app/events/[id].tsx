@@ -4,11 +4,13 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
+  ScrollView,
 } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useEvents } from '../../src/hooks/useEvents';
 import HolidayNote from '../../src/components/HolidayNote';
+import ChatPanel from '../../src/components/ChatPanel';
 
 export default function EventDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -68,13 +70,24 @@ export default function EventDetailsScreen() {
     <View style={styles.container}>
       <Stack.Screen options={{ title: event.title }} />
 
-      <Text style={styles.title}>{event.title}</Text>
-      <Text style={styles.detail}>Date: {event.date}</Text>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.title}>{event.title}</Text>
+        <Text style={styles.detail}>Date: {event.date}</Text>
 
-      <HolidayNote date={event.date} />
+        <HolidayNote date={event.date} />
 
-      <Text style={styles.detail}>Place: {event.place}</Text>
-      <Text style={styles.detail}>Seats: {event.seats}</Text>
+        <Text style={styles.detail}>Place: {event.place}</Text>
+        <Text style={styles.detail}>Seats: {event.seats}</Text>
+
+        <ChatPanel
+          eventId={event.id}
+          eventTitle={event.title}
+        />
+      </ScrollView>
     </View>
   );
 }
@@ -82,10 +95,15 @@ export default function EventDetailsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#FFFFFF',
+    paddingBottom: 40,
   },
   center: {
     flex: 1,
