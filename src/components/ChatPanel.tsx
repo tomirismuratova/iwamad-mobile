@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import {
   View,
@@ -6,10 +7,12 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
+import { router } from 'expo-router';
 
 import { useChat } from '../hooks/useChat';
 import { sendMessage } from '../lib/chat';
 import { askNotificationPermission } from '../lib/notifications';
+import { useAuth } from '../context/AuthContext';
 
 type ChatPanelProps = {
   eventId: number;
@@ -21,9 +24,12 @@ export default function ChatPanel({
   eventTitle,
 }: ChatPanelProps) {
   const { messages, status } = useChat(eventId, eventTitle);
+  const { user } = useAuth();
+
   useEffect(() => {
     askNotificationPermission();
   }, []);
+
   const [text, setText] = useState('');
 
   async function handleSend() {
@@ -43,24 +49,35 @@ export default function ChatPanel({
     <View style={styles.container}>
       <Text style={styles.heading}>Live chat</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Write a message"
-        value={text}
-        onChangeText={setText}
-        maxLength={200}
-      />
+      {user ? (
+        <>
+          <TextInput
+            style={styles.input}
+            placeholder="Write a message"
+            value={text}
+            onChangeText={setText}
+            maxLength={200}
+          />
 
-      <Pressable
-        style={[
-          styles.sendButton,
-          !text.trim() && styles.disabledButton,
-        ]}
-        disabled={!text.trim()}
-        onPress={handleSend}
-      >
-        <Text style={styles.sendButtonText}>Send</Text>
-      </Pressable>
+          <Pressable
+            style={[
+              styles.sendButton,
+              !text.trim() && styles.disabledButton,
+            ]}
+            disabled={!text.trim()}
+            onPress={handleSend}
+          >
+            <Text style={styles.sendButtonText}>Send</Text>
+          </Pressable>
+        </>
+      ) : (
+        <Pressable
+          style={styles.sendButton}
+          onPress={() => router.push('/login')}
+        >
+          <Text style={styles.sendButtonText}>Sign in to chat</Text>
+        </Pressable>
+      )}
 
       {status === 'connecting' && (
         <Text>Connecting</Text>
