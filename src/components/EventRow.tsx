@@ -1,4 +1,5 @@
 import { Text, Pressable, StyleSheet } from 'react-native';
+import { memo } from 'react';
 import type { CampusEvent } from '../data/events';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, {
@@ -10,14 +11,14 @@ import Animated, {
 
 type EventRowProps = {
   event: CampusEvent;
-  onPress: () => void;
-  onToggleSaved: () => void;
+  onOpen: (id: number) => void;
+  onToggleSaved: (id: number) => void;
   isSaved: boolean;
 };
 
-export default function EventRow({
+function EventRow({
   event,
-  onPress,
+  onOpen,
   onToggleSaved,
   isSaved,
 }: EventRowProps) {
@@ -33,7 +34,7 @@ export default function EventRow({
         renderRightActions={(_progress, _translation, swipeable) => (
           <Pressable
             onPress={() => {
-              onToggleSaved();
+              onToggleSaved(event.id);
               swipeable.close();
             }}
             style={styles.action}
@@ -45,8 +46,8 @@ export default function EventRow({
         )}
       >
         <Pressable
-          onPress={onPress}
-          onLongPress={onToggleSaved}
+          onPress={() => onOpen(event.id)}
+          onLongPress={() => onToggleSaved(event.id)}
           delayLongPress={500}
           style={({ pressed }) => [
             styles.card,
@@ -72,6 +73,8 @@ export default function EventRow({
     </Animated.View>
   );
 }
+
+export default memo(EventRow);
 
 const styles = StyleSheet.create({
   card: {

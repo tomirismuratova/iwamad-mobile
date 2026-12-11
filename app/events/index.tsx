@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -17,6 +17,10 @@ import { useSavedIds } from '../../src/hooks/useSavedIds';
 export default function EventsScreen() {
   const { savedIds, toggleSaved } = useSavedIds();
   const [searchText, setSearchText] = useState('');
+
+  const openEvent = useCallback((id: number) => {
+    router.push(`/events/${id}`);
+  }, []);
 
   const {
     data,
@@ -83,8 +87,8 @@ export default function EventsScreen() {
           <EventRow
             event={item}
             isSaved={savedIds.includes(item.id)}
-            onPress={() => router.push(`/events/${item.id}`)}
-            onToggleSaved={() => toggleSaved(item.id)}
+            onOpen={openEvent}
+            onToggleSaved={toggleSaved}
           />
         )}
         ListEmptyComponent={
