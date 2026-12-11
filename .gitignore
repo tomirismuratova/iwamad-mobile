@@ -30,8 +30,14 @@ yarn-error.*
 .DS_Store
 *.pem
 
+
 # local env files
+.env
 .env*.local
+
+# the build is made by GitHub Actions, never committed
+docs/
+
 
 # typescript
 *.tsbuildinfo
